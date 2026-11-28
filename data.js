@@ -36,6 +36,7 @@ window.KP_DATA = (function () {
     rotebete:     ['Rote Bete (vorgegart)', 'gemuese', 'g', 43, 1.6, 0.2, 8.6, 500, 1.49, 14],
     tomate:       ['Tomaten', 'gemuese', 'g', 18, 0.9, 0.2, 2.9, 120, 0.35, 7, { lo: 1 }],
     eisberg:      ['Eisbergsalat', 'gemuese', 'g', 14, 0.9, 0.1, 1.8, 500, 1.29, 7, { lo: 1 }],
+    rotkohl:      ['Rotkohl (geraspelt, Beutel)', 'gemuese', 'g', 29, 1.4, 0.2, 3.5, 250, 1.29, 7],
     knoblauch:    ['Knoblauch', 'gemuese', 'g', 140, 6, 0.5, 28, 50, 0.59, 30, { v: 1 }],
 
     vollkornbrot: ['Vollkornbrot', 'brot', 'g', 210, 7, 1.5, 38, 500, 1.89, 5, { fz: 1 }],
@@ -54,6 +55,7 @@ window.KP_DATA = (function () {
     gnocchi:      ['Gnocchi (Kühlregal)', 'kuehl', 'g', 151, 3.6, 0.4, 32, 500, 1.49, 30],
     kochsahne:    ['Bio-Kochsahne 15 %', 'kuehl', 'ml', 162, 2.9, 15, 4, 200, 1.29, 10],
     schinken:     ['Bio-Schinkenwürfel (mager)', 'kuehl', 'g', 120, 21, 4, 0.5, 125, 2.49, 10],
+    kaese_light:  ['Bio-Reibekäse light', 'kuehl', 'g', 270, 30, 16, 0, 150, 2.29, 14],
     hummus:       ['Hummus', 'kuehl', 'g', 280, 7.5, 22, 10, 200, 1.99, 7],
 
     haehnchen:    ['Bio-Hähnchenbrust', 'fleisch', 'g', 110, 23.5, 1.5, 0, 400, 10.99, 3, { fz: 1 }],
@@ -76,6 +78,7 @@ window.KP_DATA = (function () {
     naturreis:    ['Naturreis', 'trocken', 'g', 350, 7.5, 2.7, 72, 1000, 2.49, 365],
     quinoa:       ['Quinoa', 'trocken', 'g', 368, 14, 6, 57, 400, 2.99, 365],
     bulgur:       ['Bulgur', 'trocken', 'g', 345, 12, 1.5, 65, 500, 1.49, 365],
+    schokodrops:  ['Zartbitter-Schokodrops', 'trocken', 'g', 500, 6, 30, 50, 100, 1.49, 365],
     cornflakes:   ['Cornflakes (ungezuckert)', 'trocken', 'g', 378, 7, 0.9, 84, 375, 1.99, 180],
     rote_linsen:  ['Rote Linsen', 'trocken', 'g', 340, 24, 1.5, 48, 500, 1.79, 365],
 
@@ -86,8 +89,8 @@ window.KP_DATA = (function () {
     passata:      ['Passierte Tomaten', 'konserven', 'g', 30, 1.4, 0.2, 5, 500, 0.69, 365],
     tomaten_dose: ['Gehackte Tomaten (Dose)', 'konserven', 'g', 22, 1.2, 0.2, 3.5, 400, 0.69, 365],
     kokosmilch:   ['Kokosmilch', 'konserven', 'ml', 170, 1.5, 17, 2.5, 400, 1.79, 365],
+    gewuerzgurke: ['Gewürzgurken (Glas)', 'konserven', 'g', 30, 0.4, 0.1, 6, 360, 1.49, 30],
     mayo_light:   ['Mayonnaise light', 'konserven', 'g', 250, 0.6, 25, 6, 250, 1.79, 60],
-    thunfisch:    ['Thunfisch naturell MSC (Dose)', 'konserven', 'g', 116, 26, 1, 0, 120, 2.29, 365],
 
     olivenoel:    ['Olivenöl', 'vorrat', 'ml', 884, 0, 100, 0, 750, 6.99, 365, { v: 1 }],
     balsamico:    ['Balsamico', 'vorrat', 'ml', 90, 0.5, 0, 17, 500, 2.49, 365, { v: 1 }],
@@ -214,10 +217,10 @@ window.KP_DATA = (function () {
       ing: [['tofu', 200, 150], ['brokkoli_tk', 150, 150], ['paprika', 100, 100], ['karotte', 80, 80], ['kokosmilch', 80, 50], ['naturreis', 80, 30], ['edamame_tk', 50, 0], ['sojasauce', 10, 8]],
       vorrat: 'Currypaste oder -pulver, Ingwer, Knoblauch, Limette',
       steps: ['Reis aufsetzen.', 'Tofu würfeln und knusprig anbraten (oder Airfryer 15 Min./200 °C).', 'Karotte und Paprika anbraten, Currypaste kurz mitrösten.', 'Kokosmilch, etwas Wasser und Brokkoli (+ Edamame) dazu, 8 Min. köcheln.', 'Tofu unterheben, mit Sojasauce abschmecken.'] },
-    { id: 'a_thunfisch', n: 'Vollkornpasta mit Fisch, Erbsen & Tomaten', t: 'abend', e: '🍝', tags: ['fisch'], time: 20, active: 15,
-      ing: [['nudeln_vk', 100, 35], ['thunfisch', 120, 0], ['lachs_tk', 0, 100], ['erbsen_tk', 100, 100], ['passata', 200, 200], ['zwiebel', 40, 40], ['olivenoel', 8, 2], ['parmesan', 10, 0]],
+    { id: 'a_thunfisch', n: 'Vollkornpasta mit Lachs, Erbsen & Tomaten', t: 'abend', e: '🐟', tags: ['fisch'], time: 20, active: 15,
+      ing: [['nudeln_vk', 90, 35], ['lachs_tk', 130, 100], ['erbsen_tk', 100, 100], ['passata', 200, 200], ['zwiebel', 40, 40], ['olivenoel', 5, 2], ['parmesan', 10, 0]],
       vorrat: 'Knoblauch, Oregano, Zitrone',
-      steps: ['Nudeln kochen, in den letzten 3 Minuten die Erbsen mitgaren.', 'Zwiebel und Knoblauch andünsten, Passata dazu, 5 Min. köcheln.', 'Für dich: Thunfisch zerpflücken und unterheben, nur erwärmen. Für sie: aufgetauten Lachs in Würfeln 4 Min. in einem Teil der Soße garziehen lassen (vorher abnehmen).', 'Mit Nudeln mischen, Parmesan drüber.'] },
+      steps: ['Nudeln kochen, in den letzten 3 Minuten die Erbsen mitgaren.', 'Zwiebel und Knoblauch andünsten, Passata dazu, 5 Min. köcheln.', 'Lachs (morgens im Kühlschrank aufgetaut) würfeln, in die Soße geben und 4–5 Min. gar ziehen lassen.', 'Mit Nudeln mischen, Parmesan drüber.'] },
 
     // ---------- Eigene Sammlung (Instagram @schmaleschulter, für euch angepasst) ----------
     { id: 'i_bruschetta', n: 'Bruschetta-Pasta mit Balsamico', t: 'abend', e: '🍅', tags: ['veg'], time: 25, active: 20, src: 'Instagram @schmaleschulter',
@@ -240,6 +243,27 @@ window.KP_DATA = (function () {
       ing: [['kartoffel', 400, 200], ['olivenoel', 5, 3], ['haehnchen', 150, 0], ['cornflakes', 25, 0], ['eier', 0.5, 2], ['schinken', 30, 50], ['eisberg', 60, 80], ['joghurt', 20, 20], ['mayo_light', 15, 10], ['zitrone', 15, 10], ['parmesan', 15, 10]],
       vorrat: 'Mehl, Knoblauch, Senf, Worcestersauce, Salz, Pfeffer',
       steps: ['Kartoffeln würfeln, mit Öl, Salz und Pfeffer im Airfryer bei 200 °C ca. 20 Min. knusprig garen.', 'Für dich: Hähnchen wie Crispy Chicken panieren (Mehl, Ei, Cornflakes) und mitgaren. Für sie: 2 Eier wachsweich kochen (7 Min.).', 'Dressing: Joghurt, Mayo, Knoblauch, Zitronensaft, Senf und einen Spritzer Worcestersauce verrühren.', 'Schinkenwürfel kurz in der Pfanne anrösten.', 'Kartoffeln, Eisbergsalat, Hähnchen bzw. Eier und Schinken in Bowls, Dressing und Parmesan drüber.'] },
+
+    { id: 'i_cookieoats', n: 'Cookie-Dough Baked Oats', t: 'fruehstueck', e: '🍪', tags: ['veg'], time: 30, active: 10, dev: ['Ofen', 'AF'], src: 'Instagram @alyssacoadynutrition',
+      ing: [['haferflocken', 60, 35], ['banane', 60, 50], ['eier', 2, 1], ['milch', 60, 50], ['schokodrops', 10, 6], ['skyr', 150, 100]],
+      vorrat: 'Backpulver, Zimt',
+      steps: ['Ofen auf 180 °C vorheizen (oder Airfryer 180 °C).', 'Banane, Haferflocken, Eier, ¼ TL Backpulver je Portion und Milch im Mixer (oder Thermomix 10 Sek./Stufe 6) glatt mixen.', 'In ofenfeste Förmchen oder Glasdosen füllen – eine pro Person und Tag –, Schokodrops darüberstreuen.', '20–25 Min. backen (Airfryer ca. 14 Min.), bis sie leicht golden sind.', 'Abkühlen lassen, Deckel drauf: hält 4 Tage im Kühlschrank. Kalt oder kurz in der Mikrowelle aufgewärmt mit Skyr essen.'] },
+    { id: 'i_brownieoats', n: 'Protein-Brownie Baked Oats', t: 'fruehstueck', e: '🍫', tags: ['veg'], time: 25, active: 10, dev: ['AF', 'Ofen'], src: 'Instagram',
+      ing: [['haferflocken', 60, 35], ['proteinpulver', 25, 15], ['kakao', 8, 6], ['banane', 100, 60], ['milch', 125, 80], ['honig', 8, 0], ['schokodrops', 10, 5], ['skyr', 100, 80], ['chia', 0, 5]],
+      vorrat: 'Backpulver, Salz',
+      steps: ['Banane zerdrücken.', 'Mit Haferflocken, Proteinpulver, Kakao, ½ TL Backpulver je Portion, einer Prise Salz, Milch (und Honig für dich) verrühren.', 'In Förmchen oder Glasdosen füllen, Schokodrops obenauf.', 'Im Airfryer bei 180 °C ca. 14 Min. backen (Ofen 180 °C ca. 20 Min.).', 'Abgekühlt in den Kühlschrank (4 Tage). Mit Skyr toppen, bei ihr mit Chiasamen.'] },
+    { id: 'i_flammwraps', n: 'Flammkuchen-Wraps mit Skyr & Schinken', t: 'abend', e: '🌯', tags: ['schwein'], time: 20, active: 15, dev: ['AF'], src: 'Instagram @stefanozarrella',
+      ing: [['wraps', 186, 124], ['skyr', 150, 90], ['schinken', 60, 40], ['lauchzwiebel', 30, 20], ['kaese_light', 30, 10], ['gurke', 100, 100]],
+      vorrat: 'Pfeffer, Paprikapulver, Knoblauchpulver, Muskat',
+      steps: ['Skyr, Frühlingszwiebeln in Ringen, Schinkenwürfel, die Hälfte des Käses und Gewürze verrühren.', 'Füllung auf die Wraps verteilen (du 3, sie 2 Wraps), restlichen Käse darüber.', 'Wraps zusammenklappen.', 'Im Airfryer bei 200 °C 6–8 Min. (oder in der Pfanne von beiden Seiten) knusprig backen.', 'Mit Gurkenscheiben servieren.'] },
+    { id: 'ip_kartoffelsalat', n: 'Protein-Kartoffelsalat mit Ei (Prep)', t: 'prep', e: '🥔', tags: ['veg'], time: 30, active: 15, kalt: 1, src: 'Instagram',
+      ing: [['kartoffel', 350, 180], ['eier', 3, 2], ['skyr', 150, 100], ['huettenkaese', 80, 60], ['zwiebel', 30, 25], ['gewuerzgurke', 100, 100], ['mayo_light', 10, 5], ['honig', 3, 0]],
+      vorrat: 'Dill, Senf, Reisessig, Zitrone, Knoblauch, Salz, Pfeffer',
+      steps: ['Kartoffeln mit Schale kochen (ca. 20 Min.), Eier 9 Min. hart kochen. Beides abkühlen lassen.', 'Dressing: Skyr, Hüttenkäse, Mayo, 2 TL Gurkenwasser, Senf, Reisessig, Zitrone, Knoblauch, Salz und Pfeffer (Honig nur in deine Portion) verrühren.', 'Kartoffeln pellen und würfeln, Eier, rote Zwiebel und Gewürzgurken klein schneiden, Dill hacken.', 'Alles mit dem Dressing vermengen und in die Dosen füllen. Kalt essen, hält 3 Tage.', 'Tipp: Abgekühlte Kartoffeln lassen den Blutzucker langsamer steigen – gut bei PCOS.'] },
+    { id: 'ip_doener', n: 'Dönerteller mit Gyros (Prep)', t: 'prep', e: '🥙', tags: ['schwein'], time: 35, active: 20, kalt: 1, src: 'Instagram @schmaleschulter',
+      ing: [['naturreis', 90, 40], ['schweinefilet', 180, 120], ['kirschtomate', 70, 80], ['gurke', 70, 80], ['zwiebel', 15, 15], ['feta', 40, 25], ['rotkohl', 50, 60], ['joghurt', 50, 50], ['zitrone', 10, 10], ['olivenoel', 4, 3]],
+      vorrat: 'Gyrosgewürz, Knoblauch, Chiliflocken, Salz, Pfeffer',
+      steps: ['Naturreis kochen.', 'Schweinefilet in dünne Streifen schneiden, mit Öl und reichlich Gyrosgewürz mischen und scharf anbraten.', 'Tomaten halbieren, Gurke würfeln, rote Zwiebel in Streifen, Rotkohl mit etwas Zitrone und Salz kurz durchkneten.', 'Joghurt mit Knoblauch, Zitrone und Salz als Soße anrühren (separates Döschen).', 'Reis, Gyros, Salat und zerbröselten Feta in die Dosen schichten. Kalt oder warm essen.'] },
 
     // ---------- Snacks (werden automatisch passend zu euren Zielen verteilt) ----------
     { id: 's_skyr', n: 'Skyr mit Beeren', t: 'snack', e: '🍓', tags: ['veg'], time: 2, ing: [['skyr', 200, 200], ['beeren_tk', 100, 100]], steps: ['Beeren am Vorabend in den Skyr geben.'] },

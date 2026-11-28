@@ -1,6 +1,6 @@
 // Einfacher Offline-Cache: erst Netz, bei fehlender Verbindung aus dem Cache.
-const CACHE = 'kochplaner-v4';
-const FILES = ['./', 'index.html', 'style.css?v=4', 'data.js?v=4', 'app.js?v=4', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
+const CACHE = 'kochplaner-v5';
+const FILES = ['./', 'index.html', 'style.css?v=5', 'data.js?v=5', 'app.js?v=5', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
