@@ -250,5 +250,17 @@ window.KP_DATA = (function () {
     { id: 's_edamame', n: 'Edamame mit Meersalz', t: 'snack', e: '🫛', tags: ['veg'], time: 5, ing: [['edamame_tk', 150, 100]], steps: ['3 Min. in der Mikrowelle oder kochendem Wasser, salzen.'] },
   ];
 
+  // Meal-Prep-Varianten (für die Dose zum Mitnehmen angepasst)
+  const base = id => R.find(r => r.id === id);
+  R.push(
+    Object.assign({}, base('i_bruschetta'), { id: 'ip_bruschetta', n: 'Bruschetta-Nudelsalat (Prep)', t: 'prep', kalt: 1,
+      ing: [['nudeln_vk', 110, 45], ['haehnchen', 180, 0], ['thunfisch', 0, 90], ['feta', 0, 30], ['tomate', 250, 250], ['zwiebel', 40, 40], ['olivenoel', 7, 4], ['parmesan', 10, 10], ['balsamico', 10, 10]],
+      steps: ['Nudeln kochen, kalt abschrecken.', 'Tomaten und Zwiebel würfeln, mit Knoblauch, Basilikum, Olivenöl, Salz und Balsamico verrühren.', 'Für dich: Hähnchen klein schneiden, würzen, anbraten und abkühlen lassen.', 'Nudeln mit der Bruschetta-Mischung vermengen und in die Dosen füllen.', 'Oben drauf: bei dir Hähnchen, bei ihr Thunfisch und Feta. Parmesan obenauf. Kalt essen, hält 3 Tage.'] }),
+    Object.assign({}, base('i_crispybowl'), { id: 'ip_crispybowl', n: 'Crispy Reisbowl mit Chili-Mayo (Prep)', t: 'prep', kalt: 1,
+      steps: ['Reis kochen, mit Öl und Sojasauce kurz in der Pfanne rösten.', 'Für dich Hähnchen, für sie Tofu in Scheiben: salzen, in Mehl, gewürztem Ei und zerbröselten Cornflakes wenden.', 'Im Airfryer bei 200 °C ca. 12 Min. knusprig garen, vollständig abkühlen lassen.', 'Sauce aus Mayo, Chili-Öl, Knoblauchgewürz und etwas Wasser in kleine Döschen füllen.', 'Reis, Gurke und Frühlingszwiebel in die Dose, Crispy-Stücke obenauf, Sauce separat – so bleibt es knuspriger. Kalt oder kurz aufgewärmt essen.'] }),
+    Object.assign({}, base('i_kartoffelcreme'), { id: 'ip_kartoffelcreme', n: 'Kartoffeln mit Feta-Quark-Creme (Prep)', t: 'prep', kalt: 1,
+      steps: ['Kartoffeln halbieren, mit Öl und Salz bei 200 °C 25 Min. im Ofen backen, abkühlen lassen.', 'Quark, Feta, Zitronensaft, Knoblauch und Salz cremig mixen.', 'Creme unten in die Dose streichen, Kartoffeln darauf.', 'Tomaten, Gurke und Zwiebel erst am Vorabend schneiden oder in ein separates Fach – so bleibt alles frisch.', 'Kalt essen oder nur die Kartoffeln kurz aufwärmen.'] })
+  );
+
   return { AREAS, ING, RECIPES: R };
 })();
