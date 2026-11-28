@@ -214,10 +214,10 @@ window.KP_DATA = (function () {
       ing: [['tofu', 200, 150], ['brokkoli_tk', 150, 150], ['paprika', 100, 100], ['karotte', 80, 80], ['kokosmilch', 80, 50], ['naturreis', 80, 30], ['edamame_tk', 50, 0], ['sojasauce', 10, 8]],
       vorrat: 'Currypaste oder -pulver, Ingwer, Knoblauch, Limette',
       steps: ['Reis aufsetzen.', 'Tofu würfeln und knusprig anbraten (oder Airfryer 15 Min./200 °C).', 'Karotte und Paprika anbraten, Currypaste kurz mitrösten.', 'Kokosmilch, etwas Wasser und Brokkoli (+ Edamame) dazu, 8 Min. köcheln.', 'Tofu unterheben, mit Sojasauce abschmecken.'] },
-    { id: 'a_thunfisch', n: 'Vollkornpasta mit Thunfisch, Erbsen & Tomaten', t: 'abend', e: '🍝', tags: ['fisch'], time: 20, active: 15,
-      ing: [['nudeln_vk', 100, 45], ['thunfisch', 120, 90], ['erbsen_tk', 100, 100], ['passata', 200, 200], ['zwiebel', 40, 40], ['olivenoel', 8, 4], ['parmesan', 10, 5]],
+    { id: 'a_thunfisch', n: 'Vollkornpasta mit Fisch, Erbsen & Tomaten', t: 'abend', e: '🍝', tags: ['fisch'], time: 20, active: 15,
+      ing: [['nudeln_vk', 100, 35], ['thunfisch', 120, 0], ['lachs_tk', 0, 100], ['erbsen_tk', 100, 100], ['passata', 200, 200], ['zwiebel', 40, 40], ['olivenoel', 8, 2], ['parmesan', 10, 0]],
       vorrat: 'Knoblauch, Oregano, Zitrone',
-      steps: ['Nudeln kochen, in den letzten 3 Minuten die Erbsen mitgaren.', 'Zwiebel und Knoblauch andünsten, Passata dazu, 5 Min. köcheln.', 'Thunfisch zerpflücken und unterheben, nur erwärmen.', 'Mit Nudeln mischen, Parmesan drüber.'] },
+      steps: ['Nudeln kochen, in den letzten 3 Minuten die Erbsen mitgaren.', 'Zwiebel und Knoblauch andünsten, Passata dazu, 5 Min. köcheln.', 'Für dich: Thunfisch zerpflücken und unterheben, nur erwärmen. Für sie: aufgetauten Lachs in Würfeln 4 Min. in einem Teil der Soße garziehen lassen (vorher abnehmen).', 'Mit Nudeln mischen, Parmesan drüber.'] },
 
     // ---------- Eigene Sammlung (Instagram @schmaleschulter, für euch angepasst) ----------
     { id: 'i_bruschetta', n: 'Bruschetta-Pasta mit Balsamico', t: 'abend', e: '🍅', tags: ['veg'], time: 25, active: 20, src: 'Instagram @schmaleschulter',
@@ -254,8 +254,8 @@ window.KP_DATA = (function () {
   const base = id => R.find(r => r.id === id);
   R.push(
     Object.assign({}, base('i_bruschetta'), { id: 'ip_bruschetta', n: 'Bruschetta-Nudelsalat (Prep)', t: 'prep', kalt: 1,
-      ing: [['nudeln_vk', 110, 45], ['haehnchen', 180, 0], ['thunfisch', 0, 90], ['feta', 0, 30], ['tomate', 250, 250], ['zwiebel', 40, 40], ['olivenoel', 7, 4], ['parmesan', 10, 10], ['balsamico', 10, 10]],
-      steps: ['Nudeln kochen, kalt abschrecken.', 'Tomaten und Zwiebel würfeln, mit Knoblauch, Basilikum, Olivenöl, Salz und Balsamico verrühren.', 'Für dich: Hähnchen klein schneiden, würzen, anbraten und abkühlen lassen.', 'Nudeln mit der Bruschetta-Mischung vermengen und in die Dosen füllen.', 'Oben drauf: bei dir Hähnchen, bei ihr Thunfisch und Feta. Parmesan obenauf. Kalt essen, hält 3 Tage.'] }),
+      ing: [['nudeln_vk', 110, 35], ['haehnchen', 180, 0], ['kichererbsen', 0, 80], ['eier', 0, 1], ['feta', 0, 30], ['tomate', 250, 250], ['zwiebel', 40, 40], ['olivenoel', 7, 3], ['parmesan', 10, 10], ['balsamico', 10, 10]],
+      steps: ['Nudeln kochen, kalt abschrecken.', 'Tomaten und Zwiebel würfeln, mit Knoblauch, Basilikum, Olivenöl, Salz und Balsamico verrühren.', 'Für dich: Hähnchen klein schneiden, würzen, anbraten und abkühlen lassen.', 'Nudeln mit der Bruschetta-Mischung vermengen und in die Dosen füllen.', 'Für sie: Kichererbsen kurz anrösten, 1 Ei hart kochen (9 Min.).', 'Oben drauf: bei dir Hähnchen, bei ihr Kichererbsen, halbiertes Ei und Feta. Parmesan obenauf. Kalt essen, hält 3 Tage.'] }),
     Object.assign({}, base('i_crispybowl'), { id: 'ip_crispybowl', n: 'Crispy Reisbowl mit Chili-Mayo (Prep)', t: 'prep', kalt: 1,
       steps: ['Reis kochen, mit Öl und Sojasauce kurz in der Pfanne rösten.', 'Für dich Hähnchen, für sie Tofu in Scheiben: salzen, in Mehl, gewürztem Ei und zerbröselten Cornflakes wenden.', 'Im Airfryer bei 200 °C ca. 12 Min. knusprig garen, vollständig abkühlen lassen.', 'Sauce aus Mayo, Chili-Öl, Knoblauchgewürz und etwas Wasser in kleine Döschen füllen.', 'Reis, Gurke und Frühlingszwiebel in die Dose, Crispy-Stücke obenauf, Sauce separat – so bleibt es knuspriger. Kalt oder kurz aufgewärmt essen.'] }),
     Object.assign({}, base('i_kartoffelcreme'), { id: 'ip_kartoffelcreme', n: 'Kartoffeln mit Feta-Quark-Creme (Prep)', t: 'prep', kalt: 1,
