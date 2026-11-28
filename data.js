@@ -34,6 +34,8 @@ window.KP_DATA = (function () {
     zitrone:      ['Zitronen', 'gemuese', 'g', 29, 1.1, 0.3, 3.2, 100, 0.45, 21, { lo: 1 }],
     lauchzwiebel: ['Frühlingszwiebeln', 'gemuese', 'g', 32, 1.8, 0.2, 4.7, 100, 0.79, 5],
     rotebete:     ['Rote Bete (vorgegart)', 'gemuese', 'g', 43, 1.6, 0.2, 8.6, 500, 1.49, 14],
+    tomate:       ['Tomaten', 'gemuese', 'g', 18, 0.9, 0.2, 2.9, 120, 0.35, 7, { lo: 1 }],
+    eisberg:      ['Eisbergsalat', 'gemuese', 'g', 14, 0.9, 0.1, 1.8, 500, 1.29, 7, { lo: 1 }],
     knoblauch:    ['Knoblauch', 'gemuese', 'g', 140, 6, 0.5, 28, 50, 0.59, 30, { v: 1 }],
 
     vollkornbrot: ['Vollkornbrot', 'brot', 'g', 210, 7, 1.5, 38, 500, 1.89, 5, { fz: 1 }],
@@ -49,6 +51,9 @@ window.KP_DATA = (function () {
     parmesan:     ['Bio-Parmesan', 'kuehl', 'g', 392, 33, 28, 0, 150, 3.49, 30],
     eier:         ['Bio-Eier (M)', 'kuehl', 'stk', 80, 7, 5.5, 0.4, 10, 3.99, 28],
     tofu:         ['Bio-Tofu natur', 'kuehl', 'g', 120, 12.6, 7.1, 0.8, 200, 1.89, 7],
+    gnocchi:      ['Gnocchi (Kühlregal)', 'kuehl', 'g', 151, 3.6, 0.4, 32, 500, 1.49, 30],
+    kochsahne:    ['Bio-Kochsahne 15 %', 'kuehl', 'ml', 162, 2.9, 15, 4, 200, 1.29, 10],
+    schinken:     ['Bio-Schinkenwürfel (mager)', 'kuehl', 'g', 120, 21, 4, 0.5, 125, 2.49, 10],
     hummus:       ['Hummus', 'kuehl', 'g', 280, 7.5, 22, 10, 200, 1.99, 7],
 
     haehnchen:    ['Bio-Hähnchenbrust', 'fleisch', 'g', 110, 23.5, 1.5, 0, 400, 10.99, 3, { fz: 1 }],
@@ -71,6 +76,7 @@ window.KP_DATA = (function () {
     naturreis:    ['Naturreis', 'trocken', 'g', 350, 7.5, 2.7, 72, 1000, 2.49, 365],
     quinoa:       ['Quinoa', 'trocken', 'g', 368, 14, 6, 57, 400, 2.99, 365],
     bulgur:       ['Bulgur', 'trocken', 'g', 345, 12, 1.5, 65, 500, 1.49, 365],
+    cornflakes:   ['Cornflakes (ungezuckert)', 'trocken', 'g', 378, 7, 0.9, 84, 375, 1.99, 180],
     rote_linsen:  ['Rote Linsen', 'trocken', 'g', 340, 24, 1.5, 48, 500, 1.79, 365],
 
     linsen_dose:  ['Linsen (Dose, abgetropft)', 'konserven', 'g', 95, 7.5, 0.5, 12, 265, 0.99, 365],
@@ -80,9 +86,11 @@ window.KP_DATA = (function () {
     passata:      ['Passierte Tomaten', 'konserven', 'g', 30, 1.4, 0.2, 5, 500, 0.69, 365],
     tomaten_dose: ['Gehackte Tomaten (Dose)', 'konserven', 'g', 22, 1.2, 0.2, 3.5, 400, 0.69, 365],
     kokosmilch:   ['Kokosmilch', 'konserven', 'ml', 170, 1.5, 17, 2.5, 400, 1.79, 365],
+    mayo_light:   ['Mayonnaise light', 'konserven', 'g', 250, 0.6, 25, 6, 250, 1.79, 60],
     thunfisch:    ['Thunfisch naturell MSC (Dose)', 'konserven', 'g', 116, 26, 1, 0, 120, 2.29, 365],
 
     olivenoel:    ['Olivenöl', 'vorrat', 'ml', 884, 0, 100, 0, 750, 6.99, 365, { v: 1 }],
+    balsamico:    ['Balsamico', 'vorrat', 'ml', 90, 0.5, 0, 17, 500, 2.49, 365, { v: 1 }],
     honig:        ['Honig', 'vorrat', 'g', 304, 0.4, 0, 75, 500, 4.99, 365, { v: 1 }],
     sojasauce:    ['Sojasauce', 'vorrat', 'ml', 60, 8, 0, 5, 250, 2.49, 365, { v: 1 }],
     kakao:        ['Backkakao (ungesüßt)', 'vorrat', 'g', 350, 20, 11, 15, 125, 2.29, 365, { v: 1 }],
@@ -210,6 +218,28 @@ window.KP_DATA = (function () {
       ing: [['nudeln_vk', 100, 45], ['thunfisch', 120, 90], ['erbsen_tk', 100, 100], ['passata', 200, 200], ['zwiebel', 40, 40], ['olivenoel', 8, 4], ['parmesan', 10, 5]],
       vorrat: 'Knoblauch, Oregano, Zitrone',
       steps: ['Nudeln kochen, in den letzten 3 Minuten die Erbsen mitgaren.', 'Zwiebel und Knoblauch andünsten, Passata dazu, 5 Min. köcheln.', 'Thunfisch zerpflücken und unterheben, nur erwärmen.', 'Mit Nudeln mischen, Parmesan drüber.'] },
+
+    // ---------- Eigene Sammlung (Instagram @schmaleschulter, für euch angepasst) ----------
+    { id: 'i_bruschetta', n: 'Bruschetta-Pasta mit Balsamico', t: 'abend', e: '🍅', tags: ['veg'], time: 25, active: 20, src: 'Instagram @schmaleschulter',
+      ing: [['nudeln_vk', 110, 45], ['haehnchen', 180, 0], ['kichererbsen', 0, 100], ['feta', 0, 30], ['tomate', 250, 250], ['zwiebel', 40, 40], ['olivenoel', 7, 4], ['parmesan', 10, 10], ['balsamico', 10, 10]],
+      vorrat: 'Knoblauch, Basilikum, Salz, Pfeffer',
+      steps: ['Nudeln kochen.', 'Tomaten und Zwiebel fein würfeln, mit Knoblauch, Basilikum, Olivenöl und Salz zur Bruschetta-Mischung verrühren.', 'Für dich: Hähnchen klein schneiden, salzen, pfeffern und goldbraun anbraten. Für sie: Kichererbsen in der Pfanne kurz anrösten.', 'Nudeln dazugeben, Bruschetta-Mischung unterheben.', 'Mit Parmesan (bei ihr zusätzlich Feta) und Balsamico servieren.'] },
+    { id: 'i_gnocchi', n: 'Cremige Tomaten-Gnocchi mit Hüttenkäse', t: 'abend', e: '🥔', tags: ['veg'], time: 20, active: 15, src: 'Instagram @schmaleschulter',
+      ing: [['gnocchi', 250, 130], ['haehnchen', 120, 0], ['kirschtomate', 100, 150], ['babyspinat', 0, 50], ['kochsahne', 80, 50], ['parmesan', 15, 10], ['huettenkaese', 100, 100]],
+      vorrat: 'Knoblauch, Tomatenmark, Petersilie, Salz',
+      steps: ['Für dich: Hähnchen würfeln und anbraten, beiseitestellen.', 'Kirschtomaten, Knoblauch und Tomatenmark in der Pfanne anbraten, bis die Tomaten aufplatzen.', 'Kochsahne angießen, Parmesan einrühren.', 'Gnocchi direkt in der Sauce 4–5 Min. garen (oder vorher kurz kochen), bei ihr Spinat unterheben.', 'Mit Hüttenkäse und Petersilie toppen.'] },
+    { id: 'i_kartoffelcreme', n: 'Ofenkartoffeln auf Feta-Quark-Creme', t: 'abend', e: '🥗', tags: ['veg'], time: 30, active: 10, dev: ['Ofen'], src: 'Instagram @schmaleschulter',
+      ing: [['kartoffel', 400, 200], ['olivenoel', 10, 5], ['quark', 250, 150], ['feta', 50, 35], ['kirschtomate', 100, 100], ['gurke', 100, 150], ['zwiebel', 10, 10], ['zitrone', 15, 10]],
+      vorrat: 'Knoblauch, Petersilie, Salz',
+      steps: ['Kleine Kartoffeln halbieren, mit etwas Öl und Salz bei 200 °C 25 Min. im Ofen (oder Airfryer) backen.', 'Quark, Feta, Zitronensaft, Knoblauch, Salz und restliches Öl cremig mixen.', 'Creme auf dem Teller verstreichen, Kartoffeln darauflegen.', 'Tomaten halbieren, Gurke würfeln, Zwiebel in Streifen – darüber verteilen, Petersilie und Zitrone drüber.'] },
+    { id: 'i_crispybowl', n: 'Crispy Reisbowl mit Chili-Mayo', t: 'abend', e: '🍚', tags: ['veg'], time: 30, active: 20, dev: ['AF'], src: 'Instagram @schmaleschulter',
+      ing: [['haehnchen', 170, 0], ['tofu', 0, 150], ['cornflakes', 25, 20], ['eier', 0.5, 0.5], ['naturreis', 90, 40], ['gurke', 150, 150], ['lauchzwiebel', 15, 15], ['mayo_light', 15, 10], ['sojasauce', 15, 10], ['olivenoel', 5, 3]],
+      vorrat: 'Mehl, Crispy-Chili-Öl, Knoblauchgewürz, Sesam',
+      steps: ['Reis kochen (oder Rest vom Prep nutzen), mit Öl und Sojasauce in der Pfanne oder bei 180 °C im Ofen kurz knusprig rösten.', 'Für dich Hähnchen in Scheiben, für sie Tofu in Scheiben: salzen, in Mehl, dann im gewürzten Ei, dann in zerbröselten Cornflakes wenden.', 'Im Airfryer bei 200 °C ca. 12 Min. knusprig garen (einmal wenden).', 'Mayo, Chili-Öl, Knoblauchgewürz und 1 EL Wasser zur Sauce verrühren.', 'Reis, Gurke, Frühlingszwiebel und Crispy-Stücke in Bowls, Sauce und Sesam drüber.'] },
+    { id: 'i_caesar', n: 'Caesar-Kartoffel-Bowl mit Schinken', t: 'abend', e: '🥙', tags: ['schwein'], time: 30, active: 20, dev: ['AF'], src: 'Instagram @schmaleschulter',
+      ing: [['kartoffel', 400, 200], ['olivenoel', 5, 3], ['haehnchen', 150, 0], ['cornflakes', 25, 0], ['eier', 0.5, 2], ['schinken', 30, 50], ['eisberg', 60, 80], ['joghurt', 20, 20], ['mayo_light', 15, 10], ['zitrone', 15, 10], ['parmesan', 15, 10]],
+      vorrat: 'Mehl, Knoblauch, Senf, Worcestersauce, Salz, Pfeffer',
+      steps: ['Kartoffeln würfeln, mit Öl, Salz und Pfeffer im Airfryer bei 200 °C ca. 20 Min. knusprig garen.', 'Für dich: Hähnchen wie Crispy Chicken panieren (Mehl, Ei, Cornflakes) und mitgaren. Für sie: 2 Eier wachsweich kochen (7 Min.).', 'Dressing: Joghurt, Mayo, Knoblauch, Zitronensaft, Senf und einen Spritzer Worcestersauce verrühren.', 'Schinkenwürfel kurz in der Pfanne anrösten.', 'Kartoffeln, Eisbergsalat, Hähnchen bzw. Eier und Schinken in Bowls, Dressing und Parmesan drüber.'] },
 
     // ---------- Snacks (werden automatisch passend zu euren Zielen verteilt) ----------
     { id: 's_skyr', n: 'Skyr mit Beeren', t: 'snack', e: '🍓', tags: ['veg'], time: 2, ing: [['skyr', 200, 200], ['beeren_tk', 100, 100]], steps: ['Beeren am Vorabend in den Skyr geben.'] },
