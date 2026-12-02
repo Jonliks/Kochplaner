@@ -10,7 +10,7 @@
   const SLOT_LABEL = { b: 'Frühstück', l: 'Mittag', d: 'Abend', s: 'Snacks' };
   const TAG_LABEL = { veg: '🌱 vegetarisch', fisch: '🐟 Fisch', schwein: '🐷 Schwein' };
   const DEV_LABEL = { TM: 'Thermomix', AF: 'Airfryer', Ofen: 'Ofen' };
-  const LIMITS = { fruehstueck: [1, 3], prep: [2, 4], abend: [3, 7] };
+  const LIMITS = { fruehstueck: [0, 3], prep: [0, 4], abend: [0, 7] };
   const CARBS = ['nudeln_vk', 'naturreis', 'kartoffel', 'quinoa', 'bulgur', 'vollkornbrot', 'wraps', 'suesskartoffel'];
 
   /* ---------------- Zustand ---------------- */
@@ -25,10 +25,12 @@
     fav: {}, rate: {}, notes: {},
     custom: { recipes: [], ingredients: {} },
     sel: { fruehstueck: [], prep: [], abend: [] },
+    qty: {},
     plan: null,
     history: [],
   });
   let S = load();
+  normalizePlan(S.plan);
   applySetupLink();
   const ui = { tab: 'woche', view: null, who: 'beide', day: todayIdx(), q: '', filter: 'alle', wfilter: 'alle', sheet: null, editId: null, toast: null };
 
@@ -152,14 +154,25 @@
     return { items: out, cost, waste, used, week: used + waste };
   }
 
+  // Einkaufshälfte: gekauft wird für den Tag, an dem gekocht wird
+  const lunchHalf = (plan, d) => (d >= 5 ? 2 : (plan.lCook ? plan.lCook[d] : (d <= 2 ? 1 : 2)));
+  const dinnerHalf = (plan, d) => halfOf('d', plan.dCook ? plan.dCook[d] : d);
   function halfNeeds(plan, withSnacks) {
     const n = { 1: {}, 2: {} };
     const add = (h, m) => { for (const k in m) n[h][k] = (n[h][k] || 0) + m[k]; };
     for (let d = 0; d < 7; d++) {
-      for (const slot of ['b', 'l', 'd']) { const id = plan[slot][d]; if (id) add(halfOf(slot, d), recipeNeed(id)); }
+      if (plan.b[d]) add(halfOf('b', d), recipeNeed(plan.b[d]));
+      if (plan.l[d]) add(lunchHalf(plan, d), recipeNeed(plan.l[d]));
+      if (plan.d[d]) add(dinnerHalf(plan, d), recipeNeed(plan.d[d]));
       if (withSnacks && plan.sn) for (const w of WHO) for (const id of (plan.sn[w][d] || [])) add(halfOf('b', d), recipeNeedFor(id, w));
     }
     return n;
+  }
+  function normalizePlan(p) {
+    if (!p) return p;
+    if (!p.dCook) p.dCook = [0, 1, 2, 3, 4, 5, 6];
+    if (!p.lCook) p.lCook = [1, 1, 1, 2, 2];
+    return p;
   }
 
   function breakfastDays(B) {
@@ -167,17 +180,47 @@
     const a = B[0], b = B[1 % B.length], c = B.length > 2 ? B[2] : b;
     return [a, a, a, b, b, c, c];
   }
+  const qtyOf = id => (S.qty && S.qty[id]) || 0; // 0 = automatisch
+  const isFrz = id => { const r = recipe(id); return !!(r && r.frz); };
+
+  // Mittag Mo–Fr. Ohne Mengenangabe: abwechselnd (bewährtes Muster). Mit Mengenangabe: Gericht für X Mittage am Stück.
   function lunchPatterns(P) {
-    const perms = permute(P.slice(0, 4));
-    const pat = p => {
-      if (p.length === 1) return [p[0], p[0], p[0], p[0], p[0]];
-      if (p.length === 2) return [p[0], p[0], p[0], p[1], p[1]];
-      if (p.length === 3) return [p[0], p[1], p[0], p[2], p[2]];
-      return [p[0], p[1], p[0], p[2], p[3]];
-    };
-    const seen = new Set(); const res = [];
-    for (const p of perms) { const l = pat(p); const k = l.join(); if (!seen.has(k)) { seen.add(k); res.push(l.concat([null, null])); } }
-    return res.length ? res : [[null, null, null, null, null, null, null]];
+    P = P.slice(0, 4);
+    const empty = { l: [null, null, null, null, null, null, null], lCook: [1, 1, 1, 2, 2] };
+    if (!P.length) return [empty];
+    const res = []; const seen = new Set();
+    const explicit = P.some(id => qtyOf(id) > 0);
+    if (!explicit) {
+      const pat = p => {
+        if (p.length === 1) return [p[0], p[0], p[0], p[0], p[0]];
+        if (p.length === 2) return [p[0], p[0], p[0], p[1], p[1]];
+        if (p.length === 3) return [p[0], p[1], p[0], p[2], p[2]];
+        return [p[0], p[1], p[0], p[2], p[3]];
+      };
+      for (const p of permute(P)) { const l = pat(p); const k = l.join(); if (!seen.has(k)) { seen.add(k); res.push({ l: l.concat([null, null]), lCook: [1, 1, 1, 2, 2] }); } }
+      return res;
+    }
+    // Tage verteilen: feste Mengen zuerst, Rest gleichmäßig auf "automatisch"
+    const autoIds = P.filter(id => !qtyOf(id));
+    let rest = Math.max(0, 5 - P.reduce((s, id) => s + qtyOf(id), 0));
+    const cnt = {};
+    P.forEach(id => { if (qtyOf(id)) cnt[id] = qtyOf(id); });
+    autoIds.forEach((id, i) => { const share = Math.max(1, Math.round(rest / (autoIds.length - i))); cnt[id] = share; rest -= share; });
+    for (const p of permute(P)) {
+      const l = []; const lCook = [];
+      for (const id of p) {
+        const start = l.length;
+        for (let k = 0; k < cnt[id] && l.length < 5; k++) {
+          const day = l.length; l.push(id);
+          // Gekocht wird am Sonntag; was nach Mittwoch gegessen wird: einfrieren (❄️) oder Mittwoch frisch nachkochen
+          lCook.push(day <= 2 ? 1 : (start <= 2 && isFrz(id) ? 1 : 2));
+        }
+      }
+      while (l.length < 5) { l.push(null); lCook.push(2); }
+      const k = l.join() + lCook.join();
+      if (!seen.has(k)) { seen.add(k); res.push({ l: l.concat([null, null]), lCook }); }
+    }
+    return res;
   }
   function permute(arr) {
     if (arr.length <= 1) return [arr.slice()];
@@ -185,17 +228,28 @@
     arr.forEach((x, i) => { for (const p of permute(arr.slice(0, i).concat(arr.slice(i + 1)))) out.push([x].concat(p)); });
     return out;
   }
+  // Abendessen: Gerichte mit Menge > 1 werden einmal gekocht und an den Folgetagen als Rest gegessen
   function dinnerPatterns(A) {
-    const items = A.slice(0, 7).concat(Array(7 - Math.min(7, A.length)).fill(null));
+    let blocks = A.slice(0, 7).map(id => ({ id, q: Math.min(3, Math.max(1, qtyOf(id) || 1)) }));
+    let total = blocks.reduce((s, b) => s + b.q, 0);
+    for (let i = blocks.length - 1; total > 7 && i >= 0; i--) while (blocks[i].q > 1 && total > 7) { blocks[i].q--; total--; }
+    blocks = blocks.slice(0, 7); total = blocks.reduce((s, b) => s + b.q, 0);
+    while (total < 7) { blocks.push({ id: null, q: 1 }); total++; }
     const res = []; const seen = new Set();
     (function rec(cur, rest) {
-      if (!rest.length) { const k = cur.join('|'); if (!seen.has(k)) { seen.add(k); res.push(cur.slice()); } return; }
+      if (!rest.length) {
+        const d = [], dCook = [];
+        for (const b of cur) { const c = d.length; for (let k = 0; k < b.q && d.length < 7; k++) { d.push(b.id); dCook.push(b.id ? c : d.length - 1); } }
+        const key = d.join('|') + dCook.join();
+        if (!seen.has(key)) { seen.add(key); res.push({ d, dCook }); }
+        return;
+      }
       const used = new Set();
       for (let i = 0; i < rest.length; i++) {
-        const key = rest[i] === null ? '∅' : rest[i]; if (used.has(key)) continue; used.add(key);
+        const key = (rest[i].id || '∅') + rest[i].q; if (used.has(key)) continue; used.add(key);
         cur.push(rest[i]); rec(cur, rest.slice(0, i).concat(rest.slice(i + 1))); cur.pop();
       }
-    })([], items);
+    })([], blocks);
     return res;
   }
   function mainCarb(id) {
@@ -205,29 +259,41 @@
   }
   const nonVeg = r => r && (r.tags || []).find(t => t !== 'veg');
 
-  function withWeekendLunch(l, d) { const x = l.slice(); x[5] = d[4] || null; x[6] = d[5] || null; return x; }
+  function withWeekendLunch(l, d, dCook) {
+    const x = l.slice();
+    x[5] = dCook[4] === 4 && dCook[5] === 5 ? d[4] || null : null;
+    x[6] = dCook[5] === 5 && dCook[6] === 6 ? d[5] || null : null;
+    return x;
+  }
 
-  function scorePlan(b, l, li, d, wasteMemo, info) {
-    const key = li + '|' + [d[0], d[1]].sort().join() + '|' + [d[4], d[5]].sort().join();
+  function scorePlan(b, L, li, D, wasteMemo, info) {
+    const { l, lCook } = L; const { d, dCook } = D;
+    const h1 = []; for (let i = 0; i < 7; i++) if (d[i] && halfOf('d', dCook[i]) === 1) h1.push(d[i]);
+    const wl = l[0] || l[3] ? withWeekendLunch(l, d, dCook) : l;
+    const key = li + '|' + h1.sort().join() + '|' + [wl[5], wl[6]].sort().join();
     let waste = wasteMemo[key];
     if (waste === undefined) {
-      const n = halfNeeds({ b, l: withWeekendLunch(l, d), d }, false); waste = wasteMemo[key] = purchase(n[1], n[2], S.oneShop).waste;
+      const n = halfNeeds({ b, l: wl, lCook, d, dCook }, false); waste = wasteMemo[key] = purchase(n[1], n[2], S.oneShop).waste;
     }
     let s = waste;
+    for (let i = 0; i < 5; i++) if (l[i] && lCook[i] === 1 && i >= 3) s += isFrz(l[i]) ? 0.2 : 3; // Prep-Haltbarkeit
     for (let i = 0; i < 7; i++) {
       const id = d[i];
       if (!id) { if (i < 4) s += 0.6; else if (i < 6) s += 0.4; continue; }
-      const r = info[id];
-      const age = S.oneShop ? i + 2 : i - SHOP_DAY[halfOf('d', i)];
-      if (age > r.minSh) s += 3;
-      const prev = d[i - 1] && info[d[i - 1]];
+      const r = info[id]; const rest = dCook[i] !== i;
+      if (!rest) {
+        const age = S.oneShop ? i + 2 : i - SHOP_DAY[halfOf('d', i)];
+        if (age > r.minSh) s += 3;
+        if (i === 2 && r.time > 25) s += 0.8; // Mittwoch = Prep-Tag
+        if (i < 4 && r.time >= 35) s += 0.3;
+        if ((i === 4 || i === 5) && r.time >= 35) s += 0.2;
+      } else if (i === 2) s -= 0.3; // Reste am Prep-Tag sind praktisch
+      const prevId = d[i - 1];
+      const prev = prevId && prevId !== id && info[prevId];
       if (prev && prev.nv && prev.nv === r.nv) s += 1.5;
       const lr = l[i] && info[l[i]];
       if (lr && lr.nv && lr.nv === r.nv) s += 1;
       if (lr && lr.carb && lr.carb === r.carb) s += 0.4;
-      if (i === 2 && r.time > 25) s += 0.8; // Mittwoch = Prep-Tag
-      if (i < 4 && r.time >= 35) s += 0.3;
-      if ((i === 4 || i === 5) && r.time >= 35) s += 0.2;
     }
     return s;
   }
@@ -243,11 +309,11 @@
       info[r.id] = { nv: nonVeg(r), carb: mainCarb(r.id), time: r.time, minSh };
     }
     const memo = {}; let best = null, bestS = Infinity;
-    Ls.forEach((l, li) => { for (const d of Ds) {
-      const s = scorePlan(b, l, li, d, memo, info);
-      if (s < bestS - 1e-9) { bestS = s; best = { l, d }; }
+    Ls.forEach((L, li) => { for (const D of Ds) {
+      const s = scorePlan(b, L, li, D, memo, info);
+      if (s < bestS - 1e-9) { bestS = s; best = { L, D }; }
     } });
-    const plan = { start, b, l: withWeekendLunch(best.l, best.d), d: best.d, sn: null, eaten: {}, checked: {}, created: Date.now() };
+    const plan = { start, b, l: sel.prep.length ? withWeekendLunch(best.L.l, best.D.d, best.D.dCook) : best.L.l, lCook: best.L.lCook, d: best.D.d, dCook: best.D.dCook, sn: null, eaten: {}, checked: {}, created: Date.now() };
     assignSnacks(plan);
     return plan;
   }
@@ -395,9 +461,15 @@
         ${bar('kcal', n.k, T.kcal)}<div class="macros">${bar('Eiweiß', n.p, T.p, 'sm', true)}${bar('Fett', n.f, T.f, 'sm')}${bar('KH', n.kh, T.kh, 'sm')}</div></div>`;
     }).join('');
     const notes = [];
-    if (d === 2) notes.push('🔪 Heute ist <b>Prep-Tag</b>: Mittagessen für Do & Fr vorkochen.');
+    const miPrep = [3, 4].some(i => p.l[i] && p.lCook[i] === 2) || (p.b[3] && p.b[3] !== null);
+    if (d === 2 && miPrep) notes.push('🔪 Heute ist <b>Prep-Tag</b> – Ablauf unter „Prep“.');
     if (d === 6) notes.push('🔪 Heute Abend oder morgen früh: <b>Prep für die neue Woche</b> (falls schon geplant).');
     if (d === 1 && !S.oneShop) notes.push('🛒 Morgen ist <b>Einkauf 2</b> – Liste unter „Einkauf“.');
+    const restDays = p.d[d] ? [1, 2].map(k => d + k).filter(i => i < 7 && p.d[i] === p.d[d] && p.dCook[i] === d) : [];
+    if (p.d[d] && p.dCook[d] === d && restDays.length) notes.push(`🍲 Abendessen heute für <b>${restDays.length + 1} Abende</b> kochen – Rest gibt es ${restDays.map(i => DAYS_LONG[i]).join(' und ')}.`);
+    const frozen = [3, 4].filter(i => p.l[i] && p.lCook[i] === 1);
+    if (d === 2 && frozen.includes(3)) notes.push('❄️ Heute Abend die Portion für Donnerstag aus dem Gefrierfach in den Kühlschrank legen.');
+    if (d === 3 && frozen.includes(4)) notes.push('❄️ Heute Abend die Portion für Freitag aus dem Gefrierfach in den Kühlschrank legen.');
     if ((d === 4 || d === 5) && p.d[d] && p.l[d + 1] === p.d[d]) notes.push('🍲 Abendessen heute <b>doppelt kochen</b> – der Rest ist morgen euer Mittagessen.');
     const rows = ['b', 'l', 'd'].map(s => slotRow(p, d, s, whos)).join('') + snackRow(p, d, whos);
     return `${whoSeg}${days}
@@ -412,7 +484,9 @@
     const r = recipe(p[s][d]);
     if (!r) return `<div class="meal emptyslot"><div class="ml">${SLOT_LABEL[s]}</div><div class="mb"><span class="muted">${s === 'l' && d >= 5 ? 'Wochenende – flexibel' : 'frei / auswärts'}</span></div><button class="chip" data-a="swap" data-d="${d}" data-s="${s}">+ Gericht</button></div>`;
     const leftover = s === 'l' && d >= 5 && p.l[d] === p.d[d - 1];
-    const prepped = leftover ? '<span class="tag prep">Rest von gestern</span>' : (s === 'l' && d < 5) || s === 'b' ? `<span class="tag prep">${s === 'b' ? (d <= 2 ? 'vom So-Prep' : 'vom Mi-Prep') : (d <= 2 ? 'Prep So' : 'Prep Mi')}</span>` : '';
+    const dRest = s === 'd' && p.dCook[d] !== d;
+    const lTag = s === 'l' && d < 5 ? (p.lCook[d] === 1 ? (d >= 3 ? 'Prep So · ❄️ aufgetaut' : 'Prep So') : 'Prep Mi') : '';
+    const prepped = leftover ? '<span class="tag prep">Rest von gestern</span>' : dRest ? `<span class="tag prep">Rest vom ${DAYS[p.dCook[d]]} · aufwärmen</span>` : (s === 'l' && d < 5) || s === 'b' ? `<span class="tag prep">${s === 'b' ? (d <= 2 ? 'vom So-Prep' : 'vom Mi-Prep') : lTag}</span>` : '';
     const k = whos.map(w => `<span class="kc ${w}">${fmt(nut(r, w).k)}</span>`).join('');
     const checks = whos.map(w => { const on = p.eaten[`${d}-${s}-${w}`]; return `<button class="eat ${w} ${on ? 'on' : ''}" data-a="eat" data-d="${d}" data-s="${s}" data-w="${w}" aria-label="gegessen ${esc(nm(w))}">${on ? '✓' : ''}</button>`; }).join('');
     return `<div class="meal"><div class="ml">${SLOT_LABEL[s]}</div>
@@ -436,22 +510,35 @@
       if (ui.wfilter === 'fav') list = list.filter(r => S.fav[r.id]);
       if (['veg', 'fisch', 'schwein'].includes(ui.wfilter)) list = list.filter(r => (r.tags || []).includes(ui.wfilter));
       list.sort((a, b) => prefScore(b.id) - prefScore(a.id));
-      const cnt = `<span class="cnt ${sel.length >= mn && sel.length <= mx ? 'ok' : ''}">${sel.length} gewählt · ${mn}–${mx}</span>`;
+      const cnt = `<span class="cnt ${sel.length ? 'ok' : ''}">${sel.length ? sel.length + ' gewählt' : 'optional'}${type === 'abend' && sel.length ? ' · ' + dinnerDays() + ' von 7 Abenden' : ''}${type === 'prep' && sel.length ? ' · ' + lunchDaysCount() + ' von 5 Mittagen' : ''}</span>`;
       return `<section class="wsec"><div class="row"><h2>${title}</h2>${cnt}</div><p class="muted small">${hint}</p>
         <div class="cards">${list.map(r => card(r, sel.includes(r.id))).join('') || '<p class="muted">Keine Treffer für diesen Filter.</p>'}</div></section>`;
     };
     const chips = [['alle', 'Alle'], ['fav', '❤️ Favoriten'], ['veg', '🌱 Veggie'], ['fisch', '🐟 Fisch'], ['schwein', '🐷 Schwein']];
-    const ok = ['fruehstueck', 'prep', 'abend'].every(t => S.sel[t].length >= LIMITS[t][0]);
+    const ok = ['fruehstueck', 'prep', 'abend'].some(t => S.sel[t].length > 0);
     const startOpts = [0, 1].map(o => { const s = nextMonday(o); return `<option value="${s}" ${(ui.start || nextMonday(0)) === s ? 'selected' : ''}>ab Mo ${dm(dateOf(s, 0))}</option>`; }).join('');
     return `
       <div class="hint">Tippe an, worauf ihr Lust habt. Die App sortiert danach die Tage, bündelt den Einkauf und rechnet die Portionen für euch beide.</div>
       <div class="row wrap gap"><button class="btn sm" data-a="auto">✨ Vorschlag machen</button><button class="btn sm ghost" data-a="clearsel">Auswahl leeren</button>
       <label class="selwrap">Woche <select data-in="start">${startOpts}</select></label></div>
       <div class="chips">${chips.map(([k, l]) => `<button class="chip ${ui.wfilter === k ? 'on' : ''}" data-a="wfilter" data-k="${k}">${l}</button>`).join('')}</div>
-      ${sec('fruehstueck', '☀️ Frühstück', '1–3 Varianten. Wird So & Mi in Gläsern vorbereitet (Mo–Mi / Do–So).')}
-      ${sec('prep', '🥡 Meal Prep Mittag', 'Empfohlen 4: zwei am Sonntag (für Mo–Mi), zwei am Mittwoch (für Do & Fr).')}
-      ${sec('abend', '🌙 Abendessen', '3–7 Gerichte, max. ca. 30 Min. Nicht gewählte Tage bleiben frei (Reste, auswärts).')}
-      <div class="sticky"><button class="btn primary block" data-a="build" ${ok ? '' : 'disabled'}>${ok ? 'Woche erstellen' : 'Bitte noch Gerichte wählen'}</button></div>`;
+      <div class="hint">Alles ist optional – plant z. B. nur die Abendessen. <b>Weniger kochen:</b> Bei ausgewählten Gerichten einstellen, für wie viele Tage ihr es esst.</div>
+      ${sec('fruehstueck', '☀️ Frühstück', 'Bis zu 3 Varianten. Wird So & Mi vorbereitet (Mo–Mi / Do–So).')}
+      ${sec('prep', '🥡 Meal Prep Mittag', '„Auto“ verteilt die Gerichte auf So (Mo–Mi) und Mi (Do & Fr). Mit „5 Tage“ kochst du ein Gericht nur einmal für die ganze Woche – einfrierbare ❄️ halten bis Freitag, sonst wird Mittwoch frisch nachgekocht.')}
+      ${sec('abend', '🌙 Abendessen', 'Mit „2×“ oder „3×“ einmal kochen und an den Folgetagen die Reste essen. Freie Tage = auswärts / flexibel.')}
+      <div class="sticky"><button class="btn primary block" data-a="build" ${ok ? '' : 'disabled'}>${ok ? 'Woche erstellen' : 'Mindestens ein Gericht wählen'}</button></div>`;
+  }
+  function dinnerDays() { return S.sel.abend.reduce((s, id) => s + Math.min(3, qtyOf(id) || 1), 0); }
+  function lunchDaysCount() {
+    const P = S.sel.prep; if (!P.some(id => qtyOf(id))) return P.length ? 5 : 0;
+    const fixed = P.reduce((s, id) => s + qtyOf(id), 0); const autos = P.filter(id => !qtyOf(id)).length;
+    return Math.min(5, fixed + (autos ? Math.max(autos, 5 - fixed) : 0));
+  }
+  function qtyRow(r) {
+    const opts = r.t === 'abend' ? [[1, '1 Abend'], [2, '2×'], [3, '3×']] : r.t === 'prep' ? [[0, 'Auto'], [1, '1 Tag'], [2, '2 Tage'], [3, '3 Tage'], [5, '5 Tage']] : null;
+    if (!opts) return '';
+    const cur = r.t === 'abend' ? (qtyOf(r.id) || 1) : qtyOf(r.id);
+    return `<div class="qty">${r.t === 'abend' ? 'Kochen für' : 'Mittage'}: ${opts.map(([v, l]) => `<button class="chip sm ${cur === v ? 'on' : ''}" data-a="qty" data-id="${r.id}" data-v="${v}">${l}</button>`).join('')}</div>`;
   }
   function card(r, on) {
     const ne = nut(r, 'er'), ns = nut(r, 'sie');
@@ -467,6 +554,7 @@
         <span class="tick">${on ? '✓' : '+'}</span>
       </button>
       <button class="info" data-a="open" data-id="${r.id}" aria-label="Details">i</button>
+      ${on ? qtyRow(r) : ''}
     </div>`;
   }
 
@@ -474,8 +562,8 @@
   function vPrep() {
     const p = S.plan; if (!p) return noPlan();
     const sessions = [
-      { title: 'Sonntag', sub: 'für Montag – Mittwoch', lunchDays: [0, 1, 2], bDays: [0, 1, 2].filter(i => p.b[i] === p.b[0]), bId: p.b[0] },
-      { title: 'Mittwoch', sub: 'für Donnerstag & Freitag', lunchDays: [3, 4], bDays: [3, 4, 5, 6].filter(i => p.b[i] === p.b[3]), bId: p.b[3] },
+      { title: 'Sonntag', sub: 'für Montag – Mittwoch', lunchDays: [0, 1, 2, 3, 4].filter(i => p.lCook[i] === 1), bDays: [0, 1, 2].filter(i => p.b[i] === p.b[0]), bId: p.b[0] },
+      { title: 'Mittwoch', sub: 'für Donnerstag & Freitag', lunchDays: [3, 4].filter(i => p.lCook[i] === 2), bDays: [3, 4, 5, 6].filter(i => p.b[i] === p.b[3]), bId: p.b[3] },
     ];
     return sessions.map(s => prepSession(p, s)).join('') + (p.b[5] !== p.b[3] ? `<div class="hint">Wochenend-Frühstück (${esc(recipe(p.b[5]).n)}) am Freitagabend frisch ansetzen.</div>` : '');
   }
@@ -485,6 +573,7 @@
     const list = Object.entries(dishes);
     const all = list.map(([id]) => recipe(id));
     const br = recipe(s.bId);
+    if (!list.length && !br) return `<section class="psec"><h2>🔪 Prep ${s.title}</h2><p class="muted small">Diesmal nichts vorzubereiten.</p></section>`;
     const active = all.reduce((a, r) => a + (r.active || r.time), 0) + (br ? (br.active || 10) : 0) + 15;
     const longest = Math.max(0, ...all.map(r => r.time));
     const est = Math.max(active, longest + 15);
@@ -504,6 +593,7 @@
         <button class="row dish" data-a="open" data-id="${id}"><span class="em">${r.e}</span><b>${esc(r.n)}</b><span class="muted">${days.map(d => DAYS[d]).join(', ')}</span></button>
         <table class="tbl"><tbody>${r.ing.map(([iid, a, b]) => { const i = ing[iid]; if (!i) return ''; return `<tr><td>${esc(i.n)}</td><td class="r">${amt((a + b) * n, i.u)}</td></tr>`; }).join('')}</tbody></table>
         <div class="box"><b>📦 Abfüllen:</b> ${n}× Dose ${esc(nm('er'))} (groß) + ${n}× Dose ${esc(nm('sie'))} (klein). Aufteilen ca. <b>${ratio} : ${100 - ratio}</b>.
+        ${days.some(d => d >= 3) && s.title === 'Sonntag' ? `<br>❄️ Die Dosen für ${days.filter(d => d >= 3).map(d => DAYS[d]).join(' & ')} direkt einfrieren und am Vorabend in den Kühlschrank legen.` : ''}
         ${only.length ? `<br>Nur in deine Dosen: ${only.map(esc).join(', ')} (je Dose).` : ''}${onlyS.length ? `<br>Nur in ${esc(nm('sie'))}s Dosen: ${onlyS.map(esc).join(', ')} (je Dose).` : ''}</div>
       </div>`;
     }).join('');
@@ -619,7 +709,7 @@
   function swapSheet(d, s) {
     const p = S.plan; const cur = p[s][d];
     const types = s === 'b' ? ['fruehstueck'] : s === 'l' ? (d >= 5 ? ['abend', 'prep'] : ['prep']) : ['abend'];
-    const days = s === 'l' && d < 5 && cur ? [0, 1, 2, 3, 4].filter(i => p.l[i] === cur && (i <= 2) === (d <= 2)) : s === 'b' && cur ? [0, 1, 2, 3, 4, 5, 6].filter(i => p.b[i] === cur && ((i <= 2) === (d <= 2))) : [d];
+    const days = s === 'd' && cur ? [0, 1, 2, 3, 4, 5, 6].filter(i => p.d[i] === cur && p.dCook[i] === p.dCook[d]) : s === 'l' && d < 5 && cur ? [0, 1, 2, 3, 4].filter(i => p.l[i] === cur && p.lCook[i] === p.lCook[d]) : s === 'b' && cur ? [0, 1, 2, 3, 4, 5, 6].filter(i => p.b[i] === cur && ((i <= 2) === (d <= 2))) : [d];
     const base = shopping(p);
     const cands = RECIPES().filter(r => types.includes(r.t) && r.id !== cur).map(r => {
       const np = JSON.parse(JSON.stringify(p)); days.forEach(i => np[s][i] = r.id); assignSnacks(np);
@@ -741,11 +831,23 @@
     filter: el => { ui.filter = el.dataset.k; render(); },
     toggle: el => {
       const r = recipe(el.dataset.id); const arr = S.sel[r.t]; const i = arr.indexOf(r.id);
-      if (i >= 0) arr.splice(i, 1); else { if (arr.length >= LIMITS[r.t][1]) { toast(`Maximal ${LIMITS[r.t][1]} bei ${TYPE_LABEL[r.t]}`); return; } arr.push(r.id); }
+      if (i >= 0) { arr.splice(i, 1); if (S.qty) delete S.qty[r.id]; }
+      else {
+        if (arr.length >= LIMITS[r.t][1]) { toast(`Maximal ${LIMITS[r.t][1]} bei ${TYPE_LABEL[r.t]}`); return; }
+        if (r.t === 'abend' && dinnerDays() >= 7) { toast('Die Woche ist voll – reduziere bei einem Gericht die Tage.'); return; }
+        arr.push(r.id);
+      }
       save(); render();
     },
     auto: () => { autoSelect(); toast('Vorschlag nach euren Bewertungen erstellt'); },
-    clearsel: () => { S.sel = { fruehstueck: [], prep: [], abend: [] }; save(); render(); },
+    clearsel: () => { S.sel = { fruehstueck: [], prep: [], abend: [] }; S.qty = {}; save(); render(); },
+    qty: el => {
+      const id = el.dataset.id, v = +el.dataset.v, r = recipe(id); S.qty = S.qty || {};
+      const old = S.qty[id]; S.qty[id] = v;
+      if (r.t === 'abend' && dinnerDays() > 7) { S.qty[id] = old; toast('Mehr als 7 Abende gehen nicht – wähle ein Gericht ab oder weniger Tage.'); return; }
+      if (r.t === 'prep' && S.sel.prep.reduce((s, x) => s + qtyOf(x), 0) > 5) { S.qty[id] = old; toast('Die Woche hat nur 5 Mittage (Mo–Fr).'); return; }
+      save(); render();
+    },
     build: () => {
       const start = ui.start || nextMonday(0);
       const plan = buildPlan(S.sel, start);
@@ -760,13 +862,18 @@
     swap: el => swapSheet(+el.dataset.d, el.dataset.s),
     doswap: el => {
       const s = el.dataset.s;
-      el.dataset.days.split(',').forEach(i => {
-        i = +i; const old = S.plan[s][i]; S.plan[s][i] = el.dataset.id;
+      const ds = el.dataset.days.split(',').map(Number); const first = Math.min(...ds);
+      ds.forEach(i => {
+        const old = S.plan[s][i]; S.plan[s][i] = el.dataset.id;
+        if (s === 'd') S.plan.dCook[i] = first;
         if (s === 'd' && (i === 4 || i === 5) && S.plan.l[i + 1] === old) S.plan.l[i + 1] = el.dataset.id;
       });
       assignSnacks(S.plan); save(); closeSheet(); render(); toast('Getauscht – Einkaufsliste aktualisiert');
     },
-    clearslot: el => { const s = el.dataset.s, i = +el.dataset.d; if (s === 'd' && (i === 4 || i === 5) && S.plan.l[i + 1] === S.plan.d[i]) S.plan.l[i + 1] = null; S.plan[s][i] = null; assignSnacks(S.plan); save(); closeSheet(); render(); },
+    clearslot: el => {
+      const s = el.dataset.s, i = +el.dataset.d, p = S.plan;
+      if (s === 'd') { const c = p.dCook[i], id = p.d[i]; for (let k = 0; k < 7; k++) if (p.d[k] === id && p.dCook[k] === c) { if ((k === 4 || k === 5) && p.l[k + 1] === id) p.l[k + 1] = null; p.d[k] = null; p.dCook[k] = k; } }
+      else p[s][i] = null; assignSnacks(S.plan); save(); closeSheet(); render(); },
     fav: el => { const id = el.dataset.id; if (S.fav[id]) delete S.fav[id]; else S.fav[id] = true; save(); rerender(); },
     rate: el => { const { id, w } = el.dataset; const v = +el.dataset.v; S.rate[id] = S.rate[id] || {}; S.rate[id][w] = S.rate[id][w] === v ? 0 : v; save(); rerender(); },
     check: el => { const k = el.dataset.k; S.plan.checked[k] = !S.plan.checked[k]; save(); render(); },
@@ -844,7 +951,7 @@
     import: el => {
       const f = el.files && el.files[0]; if (!f) return;
       const rd = new FileReader();
-      rd.onload = () => { try { const s = JSON.parse(rd.result); if (!s.profiles) throw 0; S = Object.assign(defaults(), s); invalidate(); save(); ui.view = null; render(); toast('Sicherung importiert'); } catch (e) { toast('Datei konnte nicht gelesen werden'); } };
+      rd.onload = () => { try { const s = JSON.parse(rd.result); if (!s.profiles) throw 0; S = Object.assign(defaults(), s); normalizePlan(S.plan); invalidate(); save(); ui.view = null; render(); toast('Sicherung importiert'); } catch (e) { toast('Datei konnte nicht gelesen werden'); } };
       rd.readAsText(f);
     },
     dr: el => {
