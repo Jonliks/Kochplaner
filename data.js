@@ -37,6 +37,8 @@ window.KP_DATA = (function () {
     tomate:       ['Tomaten', 'gemuese', 'g', 18, 0.9, 0.2, 2.9, 120, 0.35, 7, { lo: 1 }],
     eisberg:      ['Eisbergsalat', 'gemuese', 'g', 14, 0.9, 0.1, 1.8, 500, 1.29, 7, { lo: 1 }],
     rotkohl:      ['Rotkohl (geraspelt, Beutel)', 'gemuese', 'g', 29, 1.4, 0.2, 3.5, 250, 1.29, 7],
+    granatapfel:  ['Granatapfel', 'gemuese', 'g', 83, 1.7, 1.2, 18.7, 200, 1.49, 14, { lo: 1 }],
+    rucola:       ['Rucola', 'gemuese', 'g', 25, 2.6, 0.7, 2, 125, 1.49, 3],
     knoblauch:    ['Knoblauch', 'gemuese', 'g', 140, 6, 0.5, 28, 50, 0.59, 30, { v: 1 }],
 
     vollkornbrot: ['Vollkornbrot', 'brot', 'g', 210, 7, 1.5, 38, 500, 1.89, 5, { fz: 1 }],
@@ -79,6 +81,7 @@ window.KP_DATA = (function () {
     quinoa:       ['Quinoa', 'trocken', 'g', 368, 14, 6, 57, 400, 2.99, 365],
     bulgur:       ['Bulgur', 'trocken', 'g', 345, 12, 1.5, 65, 500, 1.49, 365],
     schokodrops:  ['Zartbitter-Schokodrops', 'trocken', 'g', 500, 6, 30, 50, 100, 1.49, 365],
+    buchweizen:   ['Buchweizen', 'trocken', 'g', 343, 13.3, 3.4, 61, 500, 2.29, 365],
     cornflakes:   ['Cornflakes (ungezuckert)', 'trocken', 'g', 378, 7, 0.9, 84, 375, 1.99, 180],
     rote_linsen:  ['Rote Linsen', 'trocken', 'g', 340, 24, 1.5, 48, 500, 1.79, 365],
 
@@ -264,6 +267,11 @@ window.KP_DATA = (function () {
       ing: [['naturreis', 90, 40], ['schweinefilet', 180, 120], ['kirschtomate', 70, 80], ['gurke', 70, 80], ['zwiebel', 15, 15], ['feta', 40, 25], ['rotkohl', 50, 60], ['joghurt', 50, 50], ['zitrone', 10, 10], ['olivenoel', 4, 3]],
       vorrat: 'Gyrosgewürz, Knoblauch, Chiliflocken, Salz, Pfeffer',
       steps: ['Naturreis kochen.', 'Schweinefilet in dünne Streifen schneiden, mit Öl und reichlich Gyrosgewürz mischen und scharf anbraten.', 'Tomaten halbieren, Gurke würfeln, rote Zwiebel in Streifen, Rotkohl mit etwas Zitrone und Salz kurz durchkneten.', 'Joghurt mit Knoblauch, Zitrone und Salz als Soße anrühren (separates Döschen).', 'Reis, Gyros, Salat und zerbröselten Feta in die Dosen schichten. Kalt oder warm essen.'] },
+
+    { id: 'ip_pcosbowl', n: 'Süßkartoffel-Kichererbsen-Bowl mit Buchweizen', t: 'prep', e: '🍠', tags: ['veg'], time: 35, active: 15, dev: ['Ofen'], kalt: 1, src: 'Instagram',
+      ing: [['suesskartoffel', 120, 90], ['kichererbsen', 100, 80], ['buchweizen', 45, 25], ['rotebete', 60, 60], ['feta', 30, 25], ['granatapfel', 40, 40], ['rucola', 20, 25], ['olivenoel', 6, 3], ['kuerbiskerne', 8, 5], ['skyr', 100, 80], ['zitrone', 15, 10], ['haehnchen', 120, 0], ['honig', 3, 0]],
+      vorrat: 'Paprikapulver, Rosmarin, Petersilie, Muskat, Salz, Pfeffer',
+      steps: ['Ofen auf 200 °C vorheizen. Süßkartoffel würfeln, Kichererbsen abspülen und gut abtropfen lassen.', 'Beides in eine Form, mit Olivenöl, Paprikapulver, Rosmarin und Pfeffer mischen, 25–30 Min. rösten. Für dich: gewürztes Hähnchen in Streifen nach 10 Min. mit in die Form.', 'Währenddessen Buchweizen in doppelter Menge Wasser ca. 12 Min. kochen. Rote Bete und Feta würfeln, Granatapfel unter Wasser entkernen, Petersilie hacken.', 'Dressing: Skyr mit Zitronensaft, etwas Zitronenschale, Muskat, Salz und Pfeffer verrühren (bei dir mit einem Hauch Honig), bei Bedarf mit Wasser verdünnen.', 'Alles in die Dosen schichten, Kürbiskerne obenauf. Rucola und Dressing separat oder erst morgens drüber – hält 3 Tage.'] },
 
     // ---------- Snacks (werden automatisch passend zu euren Zielen verteilt) ----------
     { id: 's_skyr', n: 'Skyr mit Beeren', t: 'snack', e: '🍓', tags: ['veg'], time: 2, ing: [['skyr', 200, 200], ['beeren_tk', 100, 100]], steps: ['Beeren am Vorabend in den Skyr geben.'] },
